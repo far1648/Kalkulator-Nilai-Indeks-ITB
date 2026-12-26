@@ -52,11 +52,12 @@ function hitung() {
 }
 
 function hitungDanTampilkanIpk() {
-  const aktif = $("cekIpk").checked;
+  const jurusan = jurusanTerpilih();
+  const aktif = $("cekIpk").checked && Boolean(jurusan);
   $("hasilIpk").classList.toggle("hidden", !aktif);
   if (!aktif) return;
 
-  const { sks, ip } = hitungIPK(jurusanTerpilih().semester, nilai, COURSES);
+  const { sks, ip } = hitungIPK(jurusan.semester, nilai, COURSES);
   $("hasilIpk").innerHTML = ip === null
     ? `<p class="muted">IPK muncul setelah ada indeks yang diisi.</p>`
     : `<div>IPK</div>
