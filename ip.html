@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator IP dan IPK ITB</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#2a3a52;--text:#edf3fb;--muted:#a5b4c9;--accent:#8ab4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:24px 14px}
+main{max-width:760px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+.pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;font-weight:650;margin-bottom:6px}
+select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.course{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.grade-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
+.grade{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.grade[aria-pressed="true"]{background:var(--accent);color:#102039}
+.check{display:flex;align-items:center;gap:8px;margin:14px 0 0}
+.muted{color:var(--muted)}
+.big{font-size:2.4rem;font-weight:800}
+.hidden{display:none}
+@media(max-width:480px){.pick-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kalkulator IP dan IPK</h1>
+
+  <section class="panel">
+    <div class="pick-grid">
+      <div><label for="selSemester">Semester</label><select id="selSemester"></select></div>
+      <div><label for="selFakultas">Fakultas</label><select id="selFakultas"></select></div>
+      <div><label for="selJurusan">Jurusan</label><select id="selJurusan" disabled></select></div>
+    </div>
+    <label class="check"><input type="checkbox" id="cekIpk"> Hitung IPK juga</label>
+  </section>
+
+  <section class="panel hidden" id="panelMatkul">
+    <div id="daftarMatkul"></div>
+  </section>
+
+  <section class="panel hidden" id="panelHasil" aria-live="polite">
+    <div id="hasilIp"></div>
+    <div id="hasilIpk" class="hidden"></div>
+  </section>
+</main>
+<script src="ip.js"></script>
+<script src="ip-halaman.js"></script>
+</body>
+</html>
