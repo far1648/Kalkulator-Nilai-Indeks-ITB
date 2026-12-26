@@ -173,8 +173,7 @@ function selectSubject(key) {
   const c = COURSES[key];
   const total = c.weights.reduce((a, w) => a + w[1], 0);
   $("subjectInfo").innerHTML =
-    `<b>${c.name}</b> · ${c.sks} SKS · Bobot total: ${fmt(total)}%` +
-    (Math.abs(total - 100) > 1e-9 ? ` <span class="warning">(bobot tidak 100%, cek data)</span>` : "");
+    `<b>${c.name}</b> · ${c.sks} SKS · Bobot total: ${fmt(total)}%`;
   $("idxNote").classList.toggle("hidden", c.idxResmi !== false);
   renderTargets();
   $("scoreFields").innerHTML = c.weights.map(([name, weight], i) => {
