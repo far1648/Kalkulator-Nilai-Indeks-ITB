@@ -10,14 +10,9 @@
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#111b2d);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh;padding:24px 14px}
 main{max-width:760px;margin:auto}.eyebrow{color:var(--accent);font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750}h1{font-size:clamp(1.8rem,5vw,2.5rem);margin:.35rem 0;display:flex;align-items:center;gap:12px;}p{line-height:1.5}.muted{color:var(--muted)}.panel{background:rgba(18,29,48,.96);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 10px 30px #0002}.step{font-size:.8rem;color:var(--accent);font-weight:750;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}label{display:block;font-weight:650;margin-bottom:7px}select,input[type=number]{width:100%;background:#0b1424;border:1px solid #3a4b64;color:var(--text);border-radius:10px;padding:12px;font:inherit}select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}.subject-grid,.target-grid,.score-grid{display:grid;gap:10px}.subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.target-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}.choice{border:1px solid var(--line);background:#0d1728;color:var(--text);padding:12px 4px;border-radius:10px;font-weight:750;font-size:1rem;cursor:pointer}.choice.active{background:var(--accent);color:#102039;border-color:var(--accent)}.subject-btn{text-align:left;padding:14px}.subject-btn small{display:block;font-weight:450;color:var(--muted);margin-top:4px}.subject-btn.active small{color:#263e5f}.score-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}.score-field{background:#0d1728;border:1px solid var(--line);border-radius:12px;padding:12px}.score-field label{font-size:.92rem}.weight{color:var(--muted);font-size:.78rem;font-weight:500}.hint{font-size:.85rem;color:var(--muted);margin:10px 0 0}.result{padding:18px;border-radius:14px;background:#0c1728;border:1px solid var(--line);margin-top:14px}.result h2{margin:0 0 5px;font-size:1.1rem}.big{font-size:2rem;font-weight:850;letter-spacing:-.03em}.status{display:inline-block;font-weight:850;padding:7px 11px;border-radius:8px;margin:8px 0}.possible{background:#143b31;color:var(--good)}.impossible{background:#451f2a;color:var(--bad)}.bar-row{margin:18px 0}.bar-head{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:650}.bar-head strong{font-size:1.1rem;color:var(--accent)}input[type=range]{width:100%;accent-color:var(--accent);margin:14px 0 4px}.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem}.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.metric{background:#142239;border-radius:12px;padding:13px}.metric span{display:block;color:var(--muted);font-size:.8rem}.metric strong{font-size:1.25rem}.hidden{display:none!important}.footer{font-size:.8rem;color:var(--muted);text-align:center;margin:26px 0}.warning{color:#ffd38a}.component-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pill{border:1px solid var(--line);border-radius:99px;padding:5px 9px;color:var(--muted);font-size:.78rem}
 @media(max-width:480px){body{padding:18px 10px}.panel{padding:15px}.target-grid{gap:5px}.choice{font-size:.9rem;padding:11px 2px}.score-grid{gap:8px}.score-field{padding:10px}.big{font-size:1.7rem}}
-.topnav{display:flex;gap:8px;margin:0 0 18px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.topnav a{flex:1;text-align:center;padding:10px 4px;border-radius:9px;color:var(--muted);font-weight:700;font-size:.92rem;text-decoration:none}
-.topnav a:hover{color:var(--text)}
-.topnav a[aria-current="page"]{background:var(--accent);color:var(--onaccent,#102039)}
-/* tambahan khusus halaman ini */
 .pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pick-grid select:disabled{opacity:.5}
-@media(max-width:480px){.topnav a{font-size:.8rem;padding:9px 2px}.pick-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.pick-grid{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -122,9 +117,9 @@ function onSemester() {
   const list = availableCourses(jur.semester[sem]);
   $("coursePanel").classList.remove("hidden");
   if (!list.length) {
-    $("subjectInfo").innerHTML = sem === "1"
-      ? `Semester 1 adalah TPB. Gunakan tab <a href="index.html" style="color:var(--accent)">Nilai TPB</a>.`
-      : `Belum ada mata kuliah dengan perhitungan nilai publik untuk semester ini.`;
+     $("subjectInfo").textContent = sem === "1"
+      ? "Semester 1 adalah TPB, kalkulator nilai TPB berada di repo lain."
+      : "Belum ada mata kuliah dengan perhitungan nilai publik untuk semester ini.";
     return;
   }
   $("subjectInfo").textContent = "Pilih mata kuliah untuk menampilkan komponen nilainya.";
