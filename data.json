@@ -289,8 +289,9 @@
     "WI2006": {
       "name": "Kewarganegaraan",
       "sks": 2,
-      "idx": [80, 75, 70, 65, 55, 50],
-      "idxResmi": false
+      "weights": [["Kuis", 10], ["UTS", 25], ["Studi Kasus", 15], ["Proyek", 50]],
+      "idx": [85, 80, 75, 70, 60, 55],
+      "idxResmi": true
     },
     "IF4090": {
       "name": "Kerja Praktik",
@@ -2593,6 +2594,7 @@
     "GL1201": {
       "name": "Geologi Fisik",
       "sks": 3,
+      "weights": [["UTS", 21.4285714], ["UAS", 25.7142857], ["Tugas", 8.57142857], ["Absensi", 4.28571429], ["Praktikum", 40]],
       "idx": [80, 75, 70, 65, 55, 50],
       "idxResmi": false
     },
@@ -2797,14 +2799,16 @@
     "MA1204": {
       "name": "Matematika IID (Rekayasa II)",
       "sks": 3,
-      "idx": [80, 75, 70, 65, 55, 50],
-      "idxResmi": false
+      "weights": [["UTS", 32.5], ["UAS", 32.5], ["KBF", 15], ["Proyek Mini", 10], ["PKA", 10]],
+      "idx": [80, 73, 65, 57, 50, 35],
+      "idxResmi": true
     },
     "MA2021": {
       "name": "Matriks dan Ruang Vektor",
       "sks": 3,
-      "idx": [80, 75, 70, 65, 55, 50],
-      "idxResmi": false
+      "weights": [["UTS", 37], ["UAS", 37], ["Kuis", 16], ["PKH", 10]],
+      "idx": [80, 73, 65, 57, 50, 35],
+      "idxResmi": true
     },
     "TA2101": {
       "name": "Mekanika Teknik",
@@ -2965,7 +2969,8 @@
     "MG2031": {
       "name": "Kekuatan Material",
       "sks": 2,
-      "idx": [80, 75, 70, 65, 55, 50],
+      "weights": [["UTS", 45], ["UAS", 45], ["Tugas", 10]], 
+      "idx": [85, 75, 65, 55, 45, 35],
       "idxResmi": false
     },
     "MA2174": {
@@ -3295,7 +3300,8 @@
     "MG2114": {
       "name": "Kekuatan Material",
       "sks": 2,
-      "idx": [80, 75, 70, 65, 55, 50],
+      "weights": [["UTS", 45], ["UAS", 45], ["Tugas", 10]], 
+      "idx": [85, 75, 65, 55, 45, 35],
       "idxResmi": false
     },
     "MG2115": {
@@ -3991,20 +3997,23 @@
     "WF1200": {
       "name": "Gambar Teknik",
       "sks": 2,
+      "weights": [["Praktikum", 50], ["Tugas", 20], ["Kuis/PR", 5], ["UTS", 12.5], ["UAS", 12.5]],
       "idx": [80, 75, 70, 65, 55, 50],
       "idxResmi": false
     },
     "WF1202": {
       "name": "Statika Struktur",
       "sks": 2,
+      "weights": [["PR/Kuis", 10], ["Praktikum dan Tugas Kelompok", 15], ["UTS I", 25], ["UTS II", 25], ["UAS", 25]],
       "idx": [80, 75, 70, 65, 55, 50],
       "idxResmi": false
     },
     "MA1203": {
       "name": "Matematika IIC (Rekayasa I)",
       "sks": 4,
-      "idx": [80, 75, 70, 65, 55, 50],
-      "idxResmi": false
+      "weights": [["UTS", 40], ["UAS", 40], ["KBF", 10], ["PR/Kuis", 10]],
+      "idx": [80, 73, 65, 57, 50, 35],
+      "idxResmi": true
     },
     "MS2100": {
       "name": "Pengenalan Teknik Mesin",
@@ -4501,6 +4510,7 @@
     "TI1201": {
       "name": "Biologi Dasar",
       "sks": 2,
+      "weights": [["UTS", 35], ["UAS", 35], ["Kuis", 10], ["Tugas", 20]],
       "idx": [80, 75, 70, 65, 55, 50],
       "idxResmi": false
     },
@@ -7855,8 +7865,9 @@
     "II1200": {
       "name": "Pengantar Sistem dan Teknologi Informasi",
       "sks": 3,
-      "idx": [80, 75, 70, 65, 55, 50],
-      "idxResmi": false
+      "weights": [["Tugas/Kuis", 30], ["UTS", 30], ["UAS", 40]],
+      "idx": [85, 77, 70, 63, 55, 45],
+      "idxResmi": true
     },
     "II2100": {
       "name": "Komunikasi Interpersonal dan Publik",
