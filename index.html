@@ -106,7 +106,7 @@ function autoPickIfSingle(sel, handler) {
   if (sel.options.length === 2) { sel.selectedIndex = 1; handler(); }
 }
 // Ambil hanya kode matkul yang datanya sudah ada di COURSES
-const availableCourses = list => list.filter(key => COURSES[key]);
+const availableCourses = list => list.filter(key => COURSES[key]?.weights);
 
 function onSemester() {
   resetCourse();
