@@ -22,6 +22,7 @@ function onFakultas() {
 }
 
 const BATAS_SKS = 30;
+const SEMESTER_TERKUNCI = ["1", "2"]; // tidak boleh tambah matkuls
 
 const kunciSemester = semester => `${$("selJurusan").value}|${semester}`;
 const jumlahSks = kode => kode.reduce((jumlah, k) => jumlah + COURSES[k].sks, 0);
@@ -42,6 +43,7 @@ function kodeSemester() {
 function tambahMatkul(kode) {
   const semester = $("selSemester").value;
   if (!jurusanTerpilih() || !semester) return "Pilih semester dan jurusan dulu.";
+  if (SEMESTER_TERKUNCI.includes(semester)) return "Semester 1 dan 2 tidak bisa ditambah matkul.";
   if (!COURSES[kode] || kode === "PLACEHOLDER") return "Kode matkul tidak ditemukan.";
 
   const ada = [1, 2, 3, 4, 5, 6, 7, 8].find(s => matkulSemester(s).includes(kode));
@@ -72,6 +74,7 @@ function tampilkan() {
   // Panel tetap tampil walau kosong, supaya matkul bisa ditambahkan
   $("panelMatkul").classList.toggle("hidden", !siap);
   $("panelHasil").classList.toggle("hidden", !siap);
+  document.querySelector(".tambah").classList.toggle("hidden", SEMESTER_TERKUNCI.includes(semester));
 
   const judul = `<p><b>Total semester ini: ${jumlahSks(kode)} SKS</b> <span class="muted">· ${kode.length} matkul</span></p>`;
 
