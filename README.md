@@ -14,7 +14,9 @@ karya **guildmedal** ([situsnya](https://guildmedal.github.io/Kalkulator-Index-N
 
 Daftar matkul dan SKS diambil dari [Kurikulum 2024 di SIX](https://six.itb.ac.id/pub/kur2024).
 **Sebagian besar bobot nilai dan ambang indeks masih asumsi.** Matkul seperti itu
-ditandai peringatan. Selalu cek aturan dari dosen kelasmu.
+ditandai peringatan. Selalu cek aturan dari dosen kelasmu. 
+
+Beberapa bobot nilai dan ambang indeks diambil dari dokumen aturan perkuliahan.
 
 ## Bantu lengkapi bobot nilai
 
