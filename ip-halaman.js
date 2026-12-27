@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 let COURSES = {}, TREE = {};
 const nilai = {}; 
+const tambahan = {};
 
 function isiSelect(sel, placeholder, opsi) {
   sel.innerHTML = `<option value="">${placeholder}</option>` +
@@ -20,24 +21,104 @@ function onFakultas() {
   tampilkan();
 }
 
-function kodeSemester() {
+const BATAS_SKS = 30;
+
+const kunciSemester = semester => `${$("selJurusan").value}|${semester}`;
+const jumlahSks = kode => kode.reduce((jumlah, k) => jumlah + COURSES[k].sks, 0);
+
+// Matkul wajib dari kurikulum + matkul yang ditambahkan sendiri
+function matkulSemester(semester) {
   const jurusan = jurusanTerpilih();
+  if (!jurusan || !semester) return [];
+  const ekstra = tambahan[kunciSemester(semester)] || [];
+  return [...jurusan.semester[semester], ...ekstra].filter(k => COURSES[k]);
+}
+
+function kodeSemester() {
+  return matkulSemester($("selSemester").value);
+}
+
+// Mengembalikan pesan kesalahan, atau null kalau berhasil
+function tambahMatkul(kode) {
   const semester = $("selSemester").value;
-  return jurusan && semester ? jurusan.semester[semester] : [];
+  if (!jurusanTerpilih() || !semester) return "Pilih semester dan jurusan dulu.";
+  if (!COURSES[kode] || kode === "PLACEHOLDER") return "Kode matkul tidak ditemukan.";
+
+  const ada = [1, 2, 3, 4, 5, 6, 7, 8].find(s => matkulSemester(s).includes(kode));
+  if (ada) return `Matkul ini sudah ada di semester ${ada}.`;
+
+  const total = jumlahSks(kodeSemester()) + COURSES[kode].sks;
+  if (total > BATAS_SKS) return `Melebihi batas ${BATAS_SKS} SKS (jadi ${total} SKS).`;
+
+  (tambahan[kunciSemester(semester)] ||= []).push(kode);
+  tampilkan();
+  simpan();
+  return null;
+}
+
+function hapusMatkul(kode) {
+  const kunci = kunciSemester($("selSemester").value);
+  tambahan[kunci] = (tambahan[kunci] || []).filter(k => k !== kode);
+  delete nilai[kode];
+  tampilkan();
+  simpan();
 }
 
 function tampilkan() {
+  const semester = $("selSemester").value;
+  const siap = Boolean(jurusanTerpilih() && semester);
   const kode = kodeSemester();
-  $("panelMatkul").classList.toggle("hidden", !kode.length);
-  $("panelHasil").classList.toggle("hidden", !kode.length);
-  $("daftarMatkul").innerHTML = kode.map(k => {
+  const ekstra = tambahan[kunciSemester(semester)] || [];
+  // Panel tetap tampil walau kosong, supaya matkul bisa ditambahkan
+  $("panelMatkul").classList.toggle("hidden", !siap);
+  $("panelHasil").classList.toggle("hidden", !siap);
+
+  const judul = `<p><b>Total semester ini: ${jumlahSks(kode)} SKS</b> <span class="muted">· ${kode.length} matkul</span></p>`;
+
+  $("daftarMatkul").innerHTML = judul + kode.map(k => {
     const tombol = Object.keys(GRADES).map(g =>
       `<button type="button" class="grade" data-kode="${k}" data-nilai="${g}" aria-pressed="${nilai[k] === g}">${g}</button>`
     ).join("");
-    return `<div class="course">${COURSES[k].name} <span class="muted">· ${COURSES[k].sks} SKS</span>
+    const hapus = ekstra.includes(k)
+      ? `<button type="button" class="hapus" data-hapus="${k}">Hapus</button>` : "";
+    return `<div class="course">${COURSES[k].name} <span class="muted">· ${COURSES[k].sks} SKS</span> ${hapus}
       <div class="grade-row">${tombol}</div></div>`;
   }).join("");
-  hitung();
+  if (siap) hitung();
+}
+
+function bersihkanCari() {
+  $("cariMatkul").value = "";
+  $("hasilCari").innerHTML = "";
+  $("pesanTambah").textContent = "";
+}
+
+function onCari() {
+  const teks = $("cariMatkul").value.trim().toLowerCase();
+  $("pesanTambah").textContent = "";
+  if (teks.length < 2) {
+    $("hasilCari").innerHTML = "";
+    return;
+  }
+  const cocok = Object.entries(COURSES)
+    .filter(([k, c]) => k !== "PLACEHOLDER" && `${k} ${c.name}`.toLowerCase().includes(teks))
+    .slice(0, 8); // cukup 8 teratas supaya ringan
+  $("hasilCari").innerHTML = cocok.map(([k, c]) =>
+    `<button type="button" class="saran" data-tambah="${k}">${k} · ${c.name} (${c.sks} SKS)</button>`
+  ).join("") || `<p class="muted">Tidak ditemukan.</p>`;
+}
+
+function onPilihSaran(e) {
+  const tombol = e.target.closest("[data-tambah]");
+  if (!tombol) return;
+  const pesan = tambahMatkul(tombol.dataset.tambah);
+  if (pesan) $("pesanTambah").textContent = pesan;
+  else bersihkanCari();
+}
+
+function onHapus(e) {
+  const tombol = e.target.closest("[data-hapus]");
+  if (tombol) hapusMatkul(tombol.dataset.hapus);
 }
 
 function hitung() {
@@ -57,7 +138,8 @@ function hitungDanTampilkanIpk() {
   $("hasilIpk").classList.toggle("hidden", !aktif);
   if (!aktif) return;
 
-  const { sks, ip } = hitungIPK(jurusan.semester, nilai, COURSES);
+  const semua = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(s => [s, matkulSemester(s)]));
+  const { sks, ip } = hitungIPK(semua, nilai, COURSES);
   $("hasilIpk").innerHTML = ip === null
     ? `<p class="muted">IPK muncul setelah ada indeks yang diisi.</p>`
     : `<div>IPK</div>
@@ -74,12 +156,19 @@ function onNilai(e) {
   tampilkan();
 }
 
+function onReset() {
+  if (!confirm("Kosongkan semua indeks di semester ini?")) return;
+  kodeSemester().forEach(k => delete nilai[k]);
+  tampilkan();
+}
+
 const STORE_KEY = "ipJurusan.data";
 
 function simpan() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       nilai,
+      tambahan,
       semester: $("selSemester").value,
       fakultas: $("selFakultas").value,
       jurusan: $("selJurusan").value,
@@ -94,6 +183,7 @@ function pulihkan() {
   if (!data) return;
 
   Object.assign(nilai, data.nilai);
+  Object.assign(tambahan, data.tambahan);
   $("cekIpk").checked = Boolean(data.ipk);
   $("selSemester").value = data.semester || "";
   $("selFakultas").value = data.fakultas || "";
@@ -124,6 +214,12 @@ async function mulai() {
   $("selFakultas").addEventListener("change", onFakultas);
   $("selJurusan").addEventListener("change", tampilkan);
   $("daftarMatkul").addEventListener("click", onNilai);
+  $("daftarMatkul").addEventListener("click", onHapus);
+  $("cariMatkul").addEventListener("input", onCari);
+  $("hasilCari").addEventListener("click", onPilihSaran);
+  ["selSemester", "selFakultas", "selJurusan"].forEach(id =>
+    $(id).addEventListener("change", bersihkanCari));
+  $("btnReset").addEventListener("click", onReset);
   $("cekIpk").addEventListener("change", tampilkan);
     pulihkan();
   document.addEventListener("change", simpan);
