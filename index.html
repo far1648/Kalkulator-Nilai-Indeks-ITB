@@ -16,6 +16,7 @@ main{max-width:760px;margin:auto}.eyebrow{color:var(--accent);font-size:.8rem;le
 .topnav{display:flex;gap:8px;margin:0 0 18px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .topnav a{flex:1;text-align:center;padding:10px 4px;border-radius:9px;color:var(--muted);font-weight:700;font-size:.92rem;text-decoration:none}
 .topnav a[aria-current="page"]{background:var(--accent);color:#102039}
+.badge{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:99px;background:#4a3a12;color:#ffd38a;font-size:.72rem;font-weight:700}
 </style>
 </head>
 
@@ -130,10 +131,13 @@ function onSemester() {
     return;
   }
   $("subjectInfo").textContent = "Pilih mata kuliah untuk menampilkan komponen nilainya.";
-  $("subjectButtons").innerHTML = list.map(key => {
+    $("subjectButtons").innerHTML = list.map(key => {
     const c = COURSES[key];
+    const label = c.weightsResmi === false ? "Bobot asumsi"
+      : c.idxResmi === false ? "Ambang asumsi" : "";
+    const badge = label ? `<span class="badge">${label}</span>` : "";
     return `<button class="choice subject-btn" data-subject="${key}">${c.name}` +
-      `<small>${c.sks} SKS · ${c.weights.map(w => w[0]).join(" · ")}</small></button>`;
+      `<small>${c.sks} SKS · ${c.weights.map(w => w[0]).join(" · ")}</small>${badge}</button>`;
   }).join("");
 }
 
