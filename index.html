@@ -174,8 +174,12 @@ function selectSubject(key) {
   const total = c.weights.reduce((a, w) => a + w[1], 0);
   $("subjectInfo").innerHTML =
     `<b>${c.name}</b> · ${c.sks} SKS · Bobot total: ${fmt(total)}%`;
-  $("idxNote").classList.toggle("hidden", c.idxResmi !== false);
-  renderTargets();
+  const asumsi = [];
+  if (c.weightsResmi === false) asumsi.push("bobot komponen");
+  if (c.idxResmi === false) asumsi.push("ambang indeks");
+  $("idxNote").textContent =
+    `Perhatian: ${asumsi.join(" dan ")} mata kuliah ini belum resmi (masih asumsi), jadi hasilnya hanya perkiraan.`;
+  $("idxNote").classList.toggle("hidden", !asumsi.length);  renderTargets();
   $("scoreFields").innerHTML = c.weights.map(([name, weight], i) => {
     const k = key + "_" + i;
     if (!(k in values)) values[k] = "";
