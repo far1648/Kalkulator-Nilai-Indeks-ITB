@@ -17,6 +17,9 @@ main{max-width:760px;margin:auto}.eyebrow{color:var(--accent);font-size:.8rem;le
 .topnav a{flex:1;text-align:center;padding:10px 4px;border-radius:9px;color:var(--muted);font-weight:700;font-size:.92rem;text-decoration:none}
 .topnav a[aria-current="page"]{background:var(--accent);color:#102039}
 .badge{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:99px;background:#4a3a12;color:#ffd38a;font-size:.72rem;font-weight:700}
+.tambah{margin-top:16px}
+.tambah input{width:100%;background:#0b1424;border:1px solid #3a4b64;color:var(--text);border-radius:10px;padding:12px;font:inherit}
+.saran{display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0d1728;color:var(--text);font:inherit;cursor:pointer}
 </style>
 </head>
 
@@ -44,6 +47,13 @@ main{max-width:760px;margin:auto}.eyebrow{color:var(--accent);font-size:.8rem;le
     <div class="step">02 · Pilih mata kuliah</div>
     <div class="subject-grid" id="subjectButtons"></div>
     <div id="subjectInfo" class="hint">Pilih mata kuliah untuk menampilkan komponen nilainya.</div>
+    <div class="tambah hidden" id="boxTambah">
+      <label for="cariMatkul">Tambah matkul</label>
+      <input type="search" id="cariMatkul" placeholder="Cari kode atau nama matkul" autocomplete="off">
+      <div id="hasilCari"></div>
+      <p id="pesanTambah" class="hint warning" aria-live="polite"></p>
+      <div id="daftarTambahan"></div>
+    </div>
   </section>
 
   <section class="panel hidden" id="gradePanel">
@@ -117,14 +127,85 @@ function autoPickIfSingle(sel, handler) {
 // Ambil hanya kode matkul yang datanya sudah ada di COURSES
 const availableCourses = list => list.filter(key => COURSES[key]?.weights);
 
+// ===== MATKUL TAMBAHAN =====
+const TAMBAHAN_KEY = "nilaiJurusan.tambahan";
+let tambahan = {}; // contoh: { "Teknik Informatika|3": ["MA2021"] }
+try { tambahan = JSON.parse(localStorage.getItem(TAMBAHAN_KEY)) || {}; } catch (e) {}
+
+const kunciTambahan = () => `${$("selJurusan").value}|${$("selSemester").value}`;
+
+function simpanTambahan() {
+  try { localStorage.setItem(TAMBAHAN_KEY, JSON.stringify(tambahan)); } catch (e) {}
+}
+
+// Matkul wajib + matkul tambahan, tanpa duplikat
+function matkulTampil(jur, sem) {
+  const ekstra = tambahan[kunciTambahan()] || [];
+  return availableCourses([...new Set([...jur.semester[sem], ...ekstra])]);
+}
+
+const BATAS_SKS = 30;
+const SEMESTER_TERKUNCI = ["1", "2"];
+
+// Mengembalikan pesan kesalahan, atau null kalau berhasil
+function tambahMatkul(kode) {
+  const fac = TREE[$("selFakultas").value];
+  const jur = fac && fac.jurusan[$("selJurusan").value];
+  const sem = $("selSemester").value;
+  if (!jur || !sem) return "Pilih semester dan jurusan dulu.";
+  if (!availableCourses([kode]).length || kode === "PLACEHOLDER") return "Kode matkul tidak ditemukan.";
+  if (matkulTampil(jur, sem).includes(kode)) return "Matkul ini sudah ada di daftar.";
+  if (SEMESTER_TERKUNCI.includes(sem)) return "Semester 1 dan 2 tidak bisa ditambah matkul.";
+  const total = [...matkulTampil(jur, sem), kode].reduce((n, k) => n + COURSES[k].sks, 0);
+  if (total > BATAS_SKS) return `Melebihi batas ${BATAS_SKS} SKS (jadi ${total} SKS).`;
+
+  (tambahan[kunciTambahan()] ||= []).push(kode);
+  simpanTambahan();
+  onSemester();        // gambar ulang daftar
+  selectSubject(kode); // langsung buka matkul yang baru ditambahkan
+  return null;
+}
+
+// Dipanggil setiap daftar matkul digambar ulang
+function tampilkanBoxTambah(sem) {
+  $("boxTambah").classList.toggle("hidden", SEMESTER_TERKUNCI.includes(sem));
+  $("cariMatkul").value = "";
+  $("hasilCari").innerHTML = "";
+  $("pesanTambah").textContent = "";
+  $("daftarTambahan").innerHTML = (tambahan[kunciTambahan()] || [])
+    .filter(k => COURSES[k])
+    .map(k => `<button type="button" class="saran" data-hapus="${k}">✕ Hapus ${COURSES[k].name}</button>`)
+    .join("");
+}
+
+function onCari() {
+  const teks = $("cariMatkul").value.trim().toLowerCase();
+  $("pesanTambah").textContent = "";
+  if (teks.length < 2) { $("hasilCari").innerHTML = ""; return; }
+  const cocok = Object.entries(COURSES)
+    .filter(([k, c]) => k !== "PLACEHOLDER" && `${k} ${c.name}`.toLowerCase().includes(teks))
+    .slice(0, 8);
+  $("hasilCari").innerHTML = cocok.map(([k, c]) =>
+    `<button type="button" class="saran" data-tambah="${k}">${k} · ${c.name} (${c.sks} SKS)</button>`
+  ).join("") || `<p class="hint">Tidak ditemukan.</p>`;
+}
+
+function hapusMatkul(kode) {
+  const kunci = kunciTambahan();
+  tambahan[kunci] = (tambahan[kunci] || []).filter(k => k !== kode);
+  simpanTambahan();
+  onSemester();
+}
+
 function onSemester() {
   resetCourse();
   const fac = TREE[$("selFakultas").value];
   const jur = fac && fac.jurusan[$("selJurusan").value];
   const sem = $("selSemester").value;
   if (!jur || !sem) return;
-  const list = availableCourses(jur.semester[sem]);
+  const list = matkulTampil(jur, sem);
   $("coursePanel").classList.remove("hidden");
+  tampilkanBoxTambah(sem);
   if (!list.length) {
      $("subjectInfo").textContent = sem === "1"
       ? "Semester 1 adalah TPB, kalkulator nilai TPB berada di repo lain."
@@ -153,6 +234,15 @@ function initPicker() {
   $("subjectButtons").addEventListener("click", e => {
     const b = e.target.closest("[data-subject]"); if (!b) return;
     selectSubject(b.dataset.subject);
+  });
+  $("cariMatkul").addEventListener("input", onCari);
+  $("hasilCari").addEventListener("click", e => {
+    const b = e.target.closest("[data-tambah]"); if (!b) return;
+    const pesan = tambahMatkul(b.dataset.tambah);
+    if (pesan) $("pesanTambah").textContent = pesan;
+  });
+  $("daftarTambahan").addEventListener("click", e => {
+    const b = e.target.closest("[data-hapus]"); if (b) hapusMatkul(b.dataset.hapus);
   });
   autoPickIfSingle($("selFakultas"), onFakultas);
 }
